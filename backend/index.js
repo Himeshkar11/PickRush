@@ -52,6 +52,8 @@ app.use((req, res, next) => {
 });
 app.use(express.json({ limit: '1mb' }));
 app.use('/images', express.static(path.join(projectRoot, 'public', 'images')));
+app.get('/', (_req, res) => res.send('PickRush backend is running'));
+app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 app.get('/api/health', (_req, res) => {
   const ready = mongoose.connection.readyState === 1;
   return res.status(ready ? 200 : 503).json({ status: ready ? 'ok' : 'unavailable' });
