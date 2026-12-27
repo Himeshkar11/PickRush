@@ -286,7 +286,7 @@ function CalendarPanel({
                   title={stockArrivals.map((item) => `${item.productName} ${item.sizeGrams}g`).join(', ')}
                   aria-label={`Expected stock delivery: ${stockArrivals.map((item) => item.productName).join(', ')}`}
                 >
-                  {stockArrivals[0].productName}{stockArrivals.length > 1 ? ` +${stockArrivals.length - 1}` : ''}
+                  Delivery
                 </span>
               )}
               <span className="calendar-day-products">
