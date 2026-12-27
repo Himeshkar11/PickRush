@@ -1,0 +1,33 @@
+1. Mango Pickle — మామిడికాయ పచ్చడి
+2. Tomato Pickle — టమాటా పచ్చడి
+3. Red Chilli Pickle — పండుమిర్చి పచ్చడి
+4. Gongura Pickle — గోంగూర పచ్చడి
+5. Gongura Red Chilli — గోంగూర పండుమిర్చి
+6. Ginger Pickle — అల్లం పచ్చడి
+7. Amla Pickle — ఉసిరికాయ పచ్చడి
+8. Bitter Gourd Pickle — కాకరకాయ పచ్చడి
+9. Grated Mango Pickle — మామిడి తురుము
+10. Mint Pickle — పుదీనా పచ్చడి
+11. Coriander Pickle — కొత్తిమీర పచ్చడి
+12. Lemon Pickle — నిమ్మకాయ పచ్చడి
+13. Tamarind Pickle — తాలింపు చింతకాయ
+14. Drumstick Pickle — మునగకాయ పచ్చడి
+15. Garlic Pickle — వెల్లుల్లి పచ్చడి
+
+
+podis 
+
+
+1. Coconut Karam Podi — కొబ్బరి కారం పొడి
+2. Nalla Karam Podi — నల్ల కారం పొడి
+3. Curry Leaves Karam Podi — కరివేపాకు కారం పొడి
+4. Garlic Karam Podi — వెల్లుల్లి కారం పొడి
+5. Drumstick Leaves — మునగాకు కారం పొడి
+6. Pappula Podi — పప్పుల పొడి
+7. Peanut Karam Podi — వేరుశెనగ కారం పొడి
+8. Idly Karam Podi — ఇడ్లీ కారం పొడి
+9. Flaxseed Karam Podi — అవిసె గింజల కారం పొడి
+10. Sesame Karam Podi — నువ్వుల కారం పొడి
+11. Kandi Podi — కంది పొడి
+12. Kura Karam — కూర కారం
+13. Guntur Karam Podi — గుంటూరు కారం పొడి

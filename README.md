@@ -1,39 +1,64 @@
-# Daybook — Small Business Register
+# PickRush Pickle & Podi Ordering
 
-A simple, responsive sales and inventory register built with React, Vite and browser local storage. It includes a dashboard, sales workflow, product inventory, sales history with a profit calendar, and data backup settings. Product images can be added as optional image URLs in the product form.
+React 18 and Vite frontend with an Express/Mongoose API. It supports customer orders, supplier stock orders, manually confirmed arrivals, inventory by pack size, and a sales dashboard.
 
-## Install and run
+## Run locally
 
-1. Install Node.js (the current LTS release is recommended).
-2. From this project folder, install dependencies:
-
-   ```sh
-   npm install
-   ```
-
-3. Start the development server:
+1. Use Node.js 22.24 or newer and install dependencies with `npm install`.
+2. Keep `MONGODB_URI` in the project-root `.env`. The URI is only read by the server; never use a `VITE_` variable for database credentials. No app passphrase or account is required.
+3. Start the API and frontend together:
 
    ```sh
-   npm run dev
+   npm start
    ```
 
-4. Open the local address printed by Vite. To create a production build, run `npm run build`.
+4. Open the Vite URL printed in the terminal. On a phone using the same Wi-Fi, open `http://<computer-LAN-IP>:5173`. The app opens directly without a login.
 
-## How saved data works
+The server connects through Mongoose, loads the catalog and both price files, and idempotently seeds `products`, `prices`, and zero-quantity `inventory` records before accepting requests. Its API binds to the computer only; Vite proxies local API and image requests. Customer order creation decrements stock transactionally; a sale that exceeds stock is rejected. Stock orders do not change inventory until their expected time and the user confirms receipt. MongoDB transactions require a replica set (Atlas clusters support this).
 
-Daybook stores data in the browser's `localStorage` under the key `daybook-business-data-v1`. Products include their current stock. Each completed sale creates a transaction containing a snapshot of the product name, unit, cost price and selling price at the time of sale. Historical revenue and profit are calculated from those snapshots, so editing today's product prices does not change past records.
+Customer orders require a name, a normalized 10-digit mobile number, and an address (up to 300 characters). On server startup, older customer orders without an address are backfilled with `Not recorded on legacy order` to satisfy the required address schema without changing their sales data.
 
-The first launch creates a small set of sample products. After that, existing saved data is loaded instead of seeding over it. Data stays in the same browser profile on the same device; clearing browser site data, using private browsing, or switching browsers may remove or hide it. Export regular backups from **Settings**.
+This is a single shared app instance, not a multi-account system. There is no login: anyone who can access the Vite address on your local network can view and change its records. Use only on a trusted private Wi-Fi network; do not expose the frontend or API to the public internet.
 
-If existing local data is unreadable, the app shows a warning and uses sample data for the current session without replacing the unreadable value automatically.
+## Prices and catalog
 
-## Reset and backup
+`data/catalog.json` is the bilingual 28-product catalog. Price files use whitespace-separated rows:
 
-- **Export backup** downloads a JSON file with products, transactions and preferences.
-- **Import a backup** validates a Daybook JSON file, asks for confirmation, and replaces the data saved in this browser.
-- **Reset sample data** restores the original example products and clears sales history.
-- **Clear all data** removes saved records from this browser after explicit confirmation. Export a backup first if you may need the records later.
+```text
+productId sizeGrams priceInINR
+pickle-01 200 80
+```
 
-## Moving to a backend later
+`customer_price.txt` contains customer prices. `stock_price.txt` contains supplier costs; its earlier product-name listing is retained, and the loader ignores those non-price lines. Edit numeric rows and restart the API to update the seeded prices.
 
-Storage reads and writes are centralized in `src/services/storageService.js`. A future backend can replace the local storage implementation while keeping the UI's business data shape and calculation helpers. Before a production migration, add authentication and authorization, server-side validation, database migrations, backups, audit logging, and a deliberate import/export migration plan. Local browser storage is not encrypted or shared across devices.
+Customer price rows follow the specified amounts: pickle 200g ₹80 (Garlic ₹90), pickle 400g ₹160 where offered, podi 100g ₹60 except Drumstick Leaves ₹80, Kura Karam 250g ₹110, and Guntur Karam 250g ₹120. Supplier costs provided for all pickles are ₹55/200g and ₹110/400g; podis are ₹30/100g except Drumstick Leaves ₹35, Kura Karam ₹80/250g, and Guntur Karam ₹85/250g. No price conflicts were found in the numeric rows.
+
+The original `customer price.txt` is preserved as the product-name/Telugu list. `.gitignore` excludes `.env`.
+
+## Dashboard
+
+The Dashboard provides sales, cost, profit, daily trends, product rankings, paginated order history, a monthly calendar, stock-arrival reminders, and low-stock alerts. Dashboard date boundaries and calendar grouping use `Asia/Kolkata`. Dashboard settings use a general low-stock alert below 5 units and an alert below 10 units for each of the current IST week's top five products. Calendar cells have no delivery markers. Customers have no scheduled delivery date; an order is marked `To be delivered` until a user marks it delivered. Pending stock arrivals are listed in reminders and can be confirmed from that day's calendar panel; inventory changes only after confirmation. Order history omits phone and address; those details are returned only by `GET /api/orders/:id`.
+
+The app opens on Orders and keeps navigation in the left sidebar. On screens below 768px the sidebar is an overlay; at 768px and wider it stays fixed beside the content. The Orders summary is a narrow sticky column from 768px to 1023px, a wider sticky column at 1024px and up, and a safe-area-aware floating action on phones. CSS breakpoints are documented at the top of `src/styles.css`.
+
+Dashboard API routes include `GET /api/dashboard/summary`, `/sales-by-day`, `/trending`, `/calendar`, `/reminders`, and `/low-stock`, plus paginated `GET /api/orders`.
+
+## Sprite sheet
+
+Install Pillow and run the slicer on the supplied 6×5 sheet:
+
+```sh
+python -m pip install -r scripts/requirements.txt
+python scripts/slice_sprite_sheet.py util/img.png --grid-box 71,135,1975,2009
+```
+
+The grid-box excludes the decorative border in the supplied image. The script writes 28 square PNGs and `util/images/manifest.json`, skips cells 29–30, and prints CSS sprite background positions. For a sheet with no outside frame, omit `--grid-box`.
+
+## Checks
+
+```sh
+npm test
+npm run build
+```
+
+The local-network configuration uses HTTP and is intended for trusted Wi-Fi only. Do not expose the API port to the public internet; public deployment requires HTTPS and production-grade session management.
