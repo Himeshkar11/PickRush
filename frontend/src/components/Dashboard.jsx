@@ -123,7 +123,9 @@ function OrderDetailsDialog({ order, loading, error, updatingDelivery, onClose, 
               <p><span>Placed</span><strong>{formatDateTime(order.createdAt)}</strong></p>
             </div>
             <div className="dashboard-detail-delivery">
-              <span>{order.deliveryStatus === 'delivered' ? '✓ Delivered' : 'To be delivered'}</span>
+              {order.deliveryStatus === 'delivered'
+                ? <span className="delivered-status">✓ Delivered</span>
+                : <span className="delivery-badge">To be delivered</span>}
               {order.deliveryStatus !== 'delivered' && (
                 <button type="button" className="button button-outline" disabled={updatingDelivery} onClick={() => onMarkDelivered(order._id)}>
                   {updatingDelivery ? 'Saving…' : 'Mark delivered'}
