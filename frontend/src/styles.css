@@ -120,6 +120,13 @@ input[type="checkbox"] { width: 1rem; height: 1rem; accent-color: #3477b5; }
 .product-card-names strong { color: #263d54; font-size: 0.9375rem; font-weight: 750; line-height: 1.35; }
 .product-telugu, .review-telugu { color: #426380; font-family: 'Noto Sans Telugu', 'Nirmala UI', sans-serif; font-size: 0.8125rem; line-height: 1.5; }
 .stock-caption { margin: -0.25rem 0 0; color: #637a8f; font-size: 0.6875rem; }
+.stock-arrival-tags { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.stock-arrival-tag { max-width: 100%; padding: 0.1875rem 0.4375rem; border: 1px solid #c9dff0; border-radius: var(--radius-control); color: #315d82; background: #eef6fc; font-size: 0.625rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; animation: stock-arrival-pop 450ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes stock-arrival-pop {
+  0% { opacity: 0; transform: translateY(0.375rem) scale(0.96); }
+  70% { opacity: 1; transform: translateY(-0.0625rem) scale(1.03); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
 .stock-empty { color: #ae4c4a !important; }
 .product-order-row { display: flex; align-items: end; justify-content: space-between; gap: 0.75rem; margin-top: auto; }
 .quantity-stepper { flex: 0 1 auto; display: inline-grid; grid-template-columns: 2.75rem minmax(2.75rem, 3.25rem) 2.75rem; align-items: center; overflow: hidden; border: 1px solid #d1deea; border-radius: var(--radius-control); background: #fff; }

@@ -29,6 +29,13 @@ function formatDateTime(value) {
   }).format(new Date(value));
 }
 
+function formatDate(value) {
+  return new Intl.DateTimeFormat('en-IN', {
+    dateStyle: 'medium',
+    timeZone: 'Asia/Kolkata',
+  }).format(new Date(value));
+}
+
 function getDefaultSize(product) {
   return product.variants[0]?.sizeGrams || 0;
 }
@@ -46,6 +53,8 @@ function ProductCard({
   selection,
   priceField,
   showStock,
+  showExpectedArrival,
+  expectedStockArrivalsByProduct,
   onSizeChange,
   onQuantityChange,
 }) {
@@ -53,6 +62,9 @@ function ProductCard({
   const quantity = Number(selection.quantity) || 0;
   const unitPrice = variant?.[priceField] || 0;
   const total = unitPrice * quantity;
+  const expectedArrivals = showExpectedArrival
+    ? expectedStockArrivalsByProduct.get(product.id)
+    : null;
 
   function setQuantity(nextQuantity) {
     onQuantityChange(product, Math.min(999, Math.max(0, nextQuantity)));
@@ -89,6 +101,17 @@ function ProductCard({
           <div className="product-card-names">
             <strong>{product.englishName}</strong>
             <span lang="te" className="product-telugu">{product.teluguName}</span>
+            {expectedArrivals?.size > 0 && (
+              <div className="stock-arrival-tags" aria-label={`Expected stock arrivals for ${product.englishName}`}>
+                {[...expectedArrivals.entries()]
+                  .sort(([firstSize], [secondSize]) => firstSize - secondSize)
+                  .map(([sizeGrams, expectedArrival]) => (
+                    <span className="stock-arrival-tag" key={`${sizeGrams}-${expectedArrival.toISOString()}`}>
+                      {sizeGrams}g · Expected {formatDate(expectedArrival)}
+                    </span>
+                  ))}
+              </div>
+            )}
           </div>
           {showStock && (
             <p className={`stock-caption ${(variant?.availableQuantity || 0) < 1 ? 'stock-empty' : ''}`}>
@@ -149,6 +172,8 @@ function ProductSection({
   selections,
   priceField,
   showStock,
+  showExpectedArrival = false,
+  expectedStockArrivalsByProduct,
   onSizeChange,
   onQuantityChange,
   onSelectAll,
@@ -173,6 +198,8 @@ function ProductSection({
             selection={getSelection(selections, product)}
             priceField={priceField}
             showStock={showStock}
+            showExpectedArrival={showExpectedArrival}
+            expectedStockArrivalsByProduct={expectedStockArrivalsByProduct}
             onSizeChange={onSizeChange}
             onQuantityChange={onQuantityChange}
           />
@@ -458,6 +485,27 @@ function App() {
     pickle: products.filter((product) => product.category === 'pickle'),
     podi: products.filter((product) => product.category === 'podi'),
   }), [products]);
+
+  const expectedStockArrivalsByProduct = useMemo(() => {
+    const arrivalsByProduct = new Map();
+    for (const order of stockOrders) {
+      if (order.status !== 'pending') continue;
+      const expectedArrival = new Date(order.expectedArrivalAt);
+      if (!Number.isFinite(expectedArrival.getTime())) continue;
+      for (const item of order.items) {
+        let productArrivals = arrivalsByProduct.get(item.productId);
+        if (!productArrivals) {
+          productArrivals = new Map();
+          arrivalsByProduct.set(item.productId, productArrivals);
+        }
+        const currentArrival = productArrivals.get(item.sizeGrams);
+        if (!currentArrival || expectedArrival < currentArrival) {
+          productArrivals.set(item.sizeGrams, expectedArrival);
+        }
+      }
+    }
+    return arrivalsByProduct;
+  }, [stockOrders]);
 
   const customerItems = useMemo(() => Object.entries(customerSelection).flatMap(([productId, selection]) => {
     const product = products.find((item) => item.id === productId);
@@ -804,6 +852,8 @@ function App() {
                   products={productsByCategory.pickle}
                   selections={stockSelection}
                   priceField="stockPrice"
+                  showExpectedArrival
+                  expectedStockArrivalsByProduct={expectedStockArrivalsByProduct}
                   onSizeChange={(product, size) => changeSize(setStockSelection, product, size)}
                   onQuantityChange={(product, value) => changeQuantity(setStockSelection, product, value)}
                   onSelectAll={(items, selected) => selectAll(setStockSelection, items, selected)}
@@ -814,6 +864,8 @@ function App() {
                   products={productsByCategory.podi}
                   selections={stockSelection}
                   priceField="stockPrice"
+                  showExpectedArrival
+                  expectedStockArrivalsByProduct={expectedStockArrivalsByProduct}
                   onSizeChange={(product, size) => changeSize(setStockSelection, product, size)}
                   onQuantityChange={(product, value) => changeQuantity(setStockSelection, product, value)}
                   onSelectAll={(items, selected) => selectAll(setStockSelection, items, selected)}
