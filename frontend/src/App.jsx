@@ -6,7 +6,8 @@ import {
 import {
   confirmStockArrival, createCustomerOrder, createStockOrder, getProducts, getStockOrders,
 } from './services/orderingService.js';
-import { normalizePhone, validateCustomerDetails } from '../shared/customerValidation.js';
+import { apiUrl } from './services/apiUrl.js';
+import { normalizePhone, validateCustomerDetails } from './customerValidation.js';
 import Dashboard from './components/Dashboard.jsx';
 
 const INITIAL_CUSTOMER_DETAILS = { name: '', phone: '', address: '' };
@@ -77,7 +78,7 @@ function ProductCard({
       <div className="product-card-body">
         <div className="product-image-wrap">
           <img
-            src={product.imagePath}
+            src={apiUrl(product.imagePath)}
             alt={product.englishName}
             loading="lazy"
             onError={(event) => event.currentTarget.classList.add('product-image-failed')}

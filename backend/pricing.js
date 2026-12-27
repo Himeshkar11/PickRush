@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { Price, Product, Inventory, Setting } from './models.js';
 
-const catalogUrl = new URL('../data/catalog.json', import.meta.url);
-const customerPriceUrl = new URL('../customer_price.txt', import.meta.url);
-const stockPriceUrl = new URL('../stock_price.txt', import.meta.url);
+const catalogUrl = new URL('./data/catalog.json', import.meta.url);
+const customerPriceUrl = new URL('./data/customer_price.txt', import.meta.url);
+const stockPriceUrl = new URL('./data/stock_price.txt', import.meta.url);
 
 export async function readCatalog() {
   return JSON.parse(await readFile(catalogUrl, 'utf8'));

@@ -5,7 +5,7 @@
     "gridIndex": 1,
     "englishName": "Mango Pickle",
     "teluguName": "మామిడికాయ పచ్చడి",
-    "filePath": "util/images/pickle-01.png"
+    "filePath": "public/images/pickle-01.png"
   },
   {
     "category": "Pickles",
@@ -13,7 +13,7 @@
     "gridIndex": 2,
     "englishName": "Tomato Pickle",
     "teluguName": "టమాటా పచ్చడి",
-    "filePath": "util/images/pickle-02.png"
+    "filePath": "public/images/pickle-02.png"
   },
   {
     "category": "Pickles",
@@ -21,7 +21,7 @@
     "gridIndex": 3,
     "englishName": "Red Chilli Pickle",
     "teluguName": "పండుమిర్చి పచ్చడి",
-    "filePath": "util/images/pickle-03.png"
+    "filePath": "public/images/pickle-03.png"
   },
   {
     "category": "Pickles",
@@ -29,7 +29,7 @@
     "gridIndex": 4,
     "englishName": "Gongura Pickle",
     "teluguName": "గోంగూర పచ్చడి",
-    "filePath": "util/images/pickle-04.png"
+    "filePath": "public/images/pickle-04.png"
   },
   {
     "category": "Pickles",
@@ -37,7 +37,7 @@
     "gridIndex": 5,
     "englishName": "Gongura Red Chilli",
     "teluguName": "గోంగూర పండుమిర్చి",
-    "filePath": "util/images/pickle-05.png"
+    "filePath": "public/images/pickle-05.png"
   },
   {
     "category": "Pickles",
@@ -45,7 +45,7 @@
     "gridIndex": 6,
     "englishName": "Ginger Pickle",
     "teluguName": "అల్లం పచ్చడి",
-    "filePath": "util/images/pickle-06.png"
+    "filePath": "public/images/pickle-06.png"
   },
   {
     "category": "Pickles",
@@ -53,7 +53,7 @@
     "gridIndex": 7,
     "englishName": "Amla Pickle",
     "teluguName": "ఉసిరికాయ పచ్చడి",
-    "filePath": "util/images/pickle-07.png"
+    "filePath": "public/images/pickle-07.png"
   },
   {
     "category": "Pickles",
@@ -61,7 +61,7 @@
     "gridIndex": 8,
     "englishName": "Bitter Gourd Pickle",
     "teluguName": "కాకరకాయ పచ్చడి",
-    "filePath": "util/images/pickle-08.png"
+    "filePath": "public/images/pickle-08.png"
   },
   {
     "category": "Pickles",
@@ -69,7 +69,7 @@
     "gridIndex": 9,
     "englishName": "Grated Mango Pickle",
     "teluguName": "మామిడి తురుము",
-    "filePath": "util/images/pickle-09.png"
+    "filePath": "public/images/pickle-09.png"
   },
   {
     "category": "Pickles",
@@ -77,7 +77,7 @@
     "gridIndex": 10,
     "englishName": "Mint Pickle",
     "teluguName": "పుదీనా పచ్చడి",
-    "filePath": "util/images/pickle-10.png"
+    "filePath": "public/images/pickle-10.png"
   },
   {
     "category": "Pickles",
@@ -85,7 +85,7 @@
     "gridIndex": 11,
     "englishName": "Coriander Pickle",
     "teluguName": "కొత్తిమీర పచ్చడి",
-    "filePath": "util/images/pickle-11.png"
+    "filePath": "public/images/pickle-11.png"
   },
   {
     "category": "Pickles",
@@ -93,7 +93,7 @@
     "gridIndex": 12,
     "englishName": "Lemon Pickle",
     "teluguName": "నిమ్మకాయ పచ్చడి",
-    "filePath": "util/images/pickle-12.png"
+    "filePath": "public/images/pickle-12.png"
   },
   {
     "category": "Pickles",
@@ -101,7 +101,7 @@
     "gridIndex": 13,
     "englishName": "Tamarind Pickle",
     "teluguName": "తాలింపు చింతకాయ",
-    "filePath": "util/images/pickle-13.png"
+    "filePath": "public/images/pickle-13.png"
   },
   {
     "category": "Pickles",
@@ -109,7 +109,7 @@
     "gridIndex": 14,
     "englishName": "Drumstick Pickle",
     "teluguName": "మునగకాయ పచ్చడి",
-    "filePath": "util/images/pickle-14.png"
+    "filePath": "public/images/pickle-14.png"
   },
   {
     "category": "Pickles",
@@ -117,7 +117,7 @@
     "gridIndex": 15,
     "englishName": "Garlic Pickle",
     "teluguName": "వెల్లుల్లి పచ్చడి",
-    "filePath": "util/images/pickle-15.png"
+    "filePath": "public/images/pickle-15.png"
   },
   {
     "category": "Podis",
@@ -125,7 +125,7 @@
     "gridIndex": 16,
     "englishName": "Coconut Karam Podi",
     "teluguName": "కొబ్బరి కారం పొడి",
-    "filePath": "util/images/podi-01.png"
+    "filePath": "public/images/podi-01.png"
   },
   {
     "category": "Podis",
@@ -133,7 +133,7 @@
     "gridIndex": 17,
     "englishName": "Nalla Karam Podi",
     "teluguName": "నల్ల కారం పొడి",
-    "filePath": "util/images/podi-02.png"
+    "filePath": "public/images/podi-02.png"
   },
   {
     "category": "Podis",
@@ -141,7 +141,7 @@
     "gridIndex": 18,
     "englishName": "Curry Leaves Karam Podi",
     "teluguName": "కరివేపాకు కారం పొడి",
-    "filePath": "util/images/podi-03.png"
+    "filePath": "public/images/podi-03.png"
   },
   {
     "category": "Podis",
@@ -149,7 +149,7 @@
     "gridIndex": 19,
     "englishName": "Garlic Karam Podi",
     "teluguName": "వెల్లుల్లి కారం పొడి",
-    "filePath": "util/images/podi-04.png"
+    "filePath": "public/images/podi-04.png"
   },
   {
     "category": "Podis",
@@ -157,7 +157,7 @@
     "gridIndex": 20,
     "englishName": "Drumstick Leaves",
     "teluguName": "మునగాకు కారం పొడి",
-    "filePath": "util/images/podi-05.png"
+    "filePath": "public/images/podi-05.png"
   },
   {
     "category": "Podis",
@@ -165,7 +165,7 @@
     "gridIndex": 21,
     "englishName": "Pappula Podi",
     "teluguName": "పప్పుల పొడి",
-    "filePath": "util/images/podi-06.png"
+    "filePath": "public/images/podi-06.png"
   },
   {
     "category": "Podis",
@@ -173,7 +173,7 @@
     "gridIndex": 22,
     "englishName": "Peanut Karam Podi",
     "teluguName": "వేరుశెనగ కారం పొడి",
-    "filePath": "util/images/podi-07.png"
+    "filePath": "public/images/podi-07.png"
   },
   {
     "category": "Podis",
@@ -181,7 +181,7 @@
     "gridIndex": 23,
     "englishName": "Idly Karam Podi",
     "teluguName": "ఇడ్లీ కారం పొడి",
-    "filePath": "util/images/podi-08.png"
+    "filePath": "public/images/podi-08.png"
   },
   {
     "category": "Podis",
@@ -189,7 +189,7 @@
     "gridIndex": 24,
     "englishName": "Flaxseed Karam Podi",
     "teluguName": "అవిసె గింజల కారం పొడి",
-    "filePath": "util/images/podi-09.png"
+    "filePath": "public/images/podi-09.png"
   },
   {
     "category": "Podis",
@@ -197,7 +197,7 @@
     "gridIndex": 25,
     "englishName": "Sesame Karam Podi",
     "teluguName": "నువ్వుల కారం పొడి",
-    "filePath": "util/images/podi-10.png"
+    "filePath": "public/images/podi-10.png"
   },
   {
     "category": "Podis",
@@ -205,7 +205,7 @@
     "gridIndex": 26,
     "englishName": "Kandi Podi",
     "teluguName": "కంది పొడి",
-    "filePath": "util/images/podi-11.png"
+    "filePath": "public/images/podi-11.png"
   },
   {
     "category": "Podis",
@@ -213,7 +213,7 @@
     "gridIndex": 27,
     "englishName": "Kura Karam",
     "teluguName": "కూర కారం",
-    "filePath": "util/images/podi-12.png"
+    "filePath": "public/images/podi-12.png"
   },
   {
     "category": "Podis",
@@ -221,6 +221,6 @@
     "gridIndex": 28,
     "englishName": "Guntur Karam Podi",
     "teluguName": "గుంటూరు కారం పొడి",
-    "filePath": "util/images/podi-13.png"
+    "filePath": "public/images/podi-13.png"
   }
 ]

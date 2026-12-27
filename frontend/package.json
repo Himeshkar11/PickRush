@@ -1,23 +1,19 @@
 {
-  "name": "small-business-register",
-  "private": true,
+  "name": "pickrush-frontend",
   "version": "1.0.0",
+  "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.24.0"
+  },
   "scripts": {
-    "start": "node scripts/start.js",
     "dev": "vite --host 0.0.0.0",
-    "server": "node server/index.js",
-    "test": "node --test",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
     "chart.js": "^4.6.4",
-    "dotenv": "^16.6.1",
-    "dotenv-expand": "^12.0.3",
-    "express": "^4.21.2",
     "lucide-react": "^0.468.0",
-    "mongoose": "^9.13.6",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

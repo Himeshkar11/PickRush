@@ -7,7 +7,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG_PATH = ROOT / "data" / "catalog.json"
-OUTPUT_DIR = ROOT / "util" / "images"
+OUTPUT_DIR = ROOT / "public" / "images"
 
 
 def parse_grid_box(value, width, height):
@@ -35,7 +35,7 @@ def centered_square(cell):
 
 def main():
     parser = argparse.ArgumentParser(description="Slice the 6x5 PickRush product sheet into square PNGs.")
-    parser.add_argument("sprite", nargs="?", type=Path, default=ROOT / "util" / "img.png")
+    parser.add_argument("sprite", nargs="?", type=Path, default=ROOT / "data" / "sprite-sheet.png")
     parser.add_argument(
         "--grid-box",
         help="Optional content bounds x0,y0,x1,y1 when the image has a frame around the 6x5 grid.",
@@ -70,7 +70,7 @@ def main():
             "gridIndex": product["gridIndex"],
             "englishName": product["englishName"],
             "teluguName": product["teluguName"],
-            "filePath": f"util/images/{filename}",
+            "filePath": f"public/images/{filename}",
         })
         positions[product["category"]][str(product["categoryId"])] = (
             f"-{cell_left}px -{cell_top}px"

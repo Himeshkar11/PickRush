@@ -1,5 +1,7 @@
+import { apiUrl } from './apiUrl.js';
+
 export async function request(path, options = {}) {
-  const response = await fetch(path, {
+  const response = await fetch(apiUrl(path), {
     credentials: 'same-origin',
     ...options,
     headers: {

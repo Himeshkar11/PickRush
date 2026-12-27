@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { CustomerOrder, Inventory, Price, Product, StockOrder } from './models.js';
-import { normalizePhone, validateCustomerDetails } from '../shared/customerValidation.js';
+import { normalizePhone, validateCustomerDetails } from './customerValidation.js';
 import { registerDashboardRoutes } from './dashboardApi.js';
 
 class HttpError extends Error {
