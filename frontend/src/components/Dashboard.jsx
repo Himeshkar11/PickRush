@@ -238,6 +238,22 @@ function CalendarPanel({
 }) {
   const cells = getMonthCells(month);
   const daysByDate = new Map((calendar?.days || []).map((day) => [day.date, day]));
+  const stockArrivalsByDate = new Map();
+  for (const order of pendingStockOrders) {
+    if (order.status !== 'pending') continue;
+    const expectedArrival = new Date(order.expectedArrivalAt);
+    if (!Number.isFinite(expectedArrival.getTime())) continue;
+    const date = dateInKolkata(expectedArrival);
+    const arrivals = stockArrivalsByDate.get(date) || [];
+    for (const item of order.items) {
+      arrivals.push({
+        id: `${order._id}-${item.productId}-${item.sizeGrams}`,
+        productName: item.productName,
+        sizeGrams: item.sizeGrams,
+      });
+    }
+    stockArrivalsByDate.set(date, arrivals);
+  }
   const monthDate = new Date(`${month}-15T12:00:00.000Z`);
   const monthTitle = new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric', timeZone: TIME_ZONE }).format(monthDate);
   const selectedSummary = selectedDate ? daysByDate.get(selectedDate) : null;
@@ -259,10 +275,20 @@ function CalendarPanel({
         {cells.map((date, index) => {
           if (!date) return <div className="calendar-day calendar-day-empty" key={`empty-${index}`} />;
           const daily = daysByDate.get(date);
+          const stockArrivals = stockArrivalsByDate.get(date) || [];
           return (
             <button type="button" className={`calendar-day ${selectedDate === date ? 'calendar-day-selected' : ''}`} key={date} onClick={() => onSelectDate(date)}>
               <span className="calendar-day-number">{Number(date.slice(-2))}</span>
               <span className="calendar-day-sales">{formatCurrency(daily?.sales || 0)}</span>
+              {stockArrivals.length > 0 && (
+                <span
+                  className="calendar-stock-arrival-tag"
+                  title={stockArrivals.map((item) => `${item.productName} ${item.sizeGrams}g`).join(', ')}
+                  aria-label={`Expected stock delivery: ${stockArrivals.map((item) => item.productName).join(', ')}`}
+                >
+                  {stockArrivals[0].productName}{stockArrivals.length > 1 ? ` +${stockArrivals.length - 1}` : ''}
+                </span>
+              )}
               <span className="calendar-day-products">
                 {(daily?.products || []).slice(0, 2).map((product) => `${product.name} ${product.quantity}`).join(', ')}
                 {(daily?.products?.length || 0) > 2 ? ` +${daily.products.length - 2} more` : ''}

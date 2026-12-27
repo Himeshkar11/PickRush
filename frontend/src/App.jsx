@@ -362,6 +362,35 @@ function StockArrivalDialog({ order, busy, error, onCancel, onConfirm }) {
   );
 }
 
+function StockOrderConfirmationDialog({ order, busy, error, onCancel, onConfirm }) {
+  return (
+    <div className="modal-backdrop">
+      <section className="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="stock-order-review-title">
+        <div className="modal-heading">
+          <div><p className="eyebrow">PLEASE REVIEW</p><h2 id="stock-order-review-title">Confirm stock order</h2></div>
+          <button type="button" className="icon-button" onClick={onCancel} disabled={busy} aria-label="Cancel"><X size={20} /></button>
+        </div>
+        <p className="subtle-copy">Expected delivery {formatDateTime(order.expectedArrivalAt)}.</p>
+        <div className="order-items-scroll">
+          {order.items.map((item) => (
+            <div className="review-row" key={`${item.productId}-${item.sizeGrams}`}>
+              <strong>{item.productName} · {item.sizeGrams}g</strong>
+              <strong>× {item.quantity}</strong>
+            </div>
+          ))}
+        </div>
+        {error && <p className="form-message error-message" role="alert">{error}</p>}
+        <div className="modal-actions">
+          <button type="button" className="button button-outline" onClick={onCancel} disabled={busy}>Cancel</button>
+          <button type="button" className="button button-primary" onClick={onConfirm} disabled={busy}>
+            {busy ? 'Placing…' : 'Confirm order'}
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 function PendingStockOrders({ orders, onReceive, now }) {
   if (!orders.length) {
     return <div className="empty-panel"><Package size={28} /><h2>No stock orders yet</h2><p>Supplier orders will appear here with their expected arrival time.</p></div>;
@@ -429,8 +458,10 @@ function App() {
   const [error, setError] = useState('');
   const [formError, setFormError] = useState('');
   const [actionError, setActionError] = useState('');
+  const [stockOrderError, setStockOrderError] = useState('');
   const [busy, setBusy] = useState(false);
   const [reviewOrder, setReviewOrder] = useState(false);
+  const [stockOrderDraft, setStockOrderDraft] = useState(null);
   const [arrivalOrder, setArrivalOrder] = useState(null);
   const [orderSuccess, setOrderSuccess] = useState('');
   const [currentTime, setCurrentTime] = useState(() => Date.now());
@@ -461,7 +492,7 @@ function App() {
     return () => { active = false; };
   }, []);
 
-  const modalOpen = reviewOrder || Boolean(arrivalOrder);
+  const modalOpen = reviewOrder || Boolean(stockOrderDraft) || Boolean(arrivalOrder);
   useEffect(() => {
     if (!modalOpen) return undefined;
     const previousOverflow = document.body.style.overflow;
@@ -677,7 +708,7 @@ function App() {
     }
   }
 
-  async function submitStockOrder(event) {
+  function submitStockOrder(event) {
     event.preventDefault();
     setFormError('');
     if (!selectedStockItems.length) return setFormError('Select at least one stock item.');
@@ -686,25 +717,46 @@ function App() {
       return setFormError('Choose a future arrival date and time.');
     }
 
+    setStockOrderError('');
+    setStockOrderDraft({
+      expectedArrivalAt: expectedArrivalAt.toISOString(),
+      items: selectedStockItems.map(({ product, sizeGrams, quantity }) => ({
+        productId: product.id,
+        productName: product.englishName,
+        sizeGrams,
+        quantity,
+      })),
+    });
+  }
+
+  async function confirmStockOrder() {
+    if (!stockOrderDraft) return;
     setBusy(true);
+    setStockOrderError('');
     try {
       const result = await createStockOrder({
-        expectedArrivalAt: expectedArrivalAt.toISOString(),
-        items: selectedStockItems.map(({ product, sizeGrams, quantity }) => ({
-          productId: product.id,
+        expectedArrivalAt: stockOrderDraft.expectedArrivalAt,
+        items: stockOrderDraft.items.map(({ productId, sizeGrams, quantity }) => ({
+          productId,
           sizeGrams,
           quantity,
         })),
       });
+      const savedOrder = result.order;
+      setStockOrders((current) => [
+        ...current.filter((order) => order._id !== savedOrder._id),
+        savedOrder,
+      ].sort((first, second) => new Date(first.expectedArrivalAt) - new Date(second.expectedArrivalAt)));
       setStockSelection({});
-      showToast(`Stock order placed for ${formatDateTime(result.order.expectedArrivalAt)}.`);
+      setStockOrderDraft(null);
+      showToast(`Stock order placed for ${formatDateTime(savedOrder.expectedArrivalAt)}.`);
       try {
         await refreshData();
       } catch {
         setError('The stock order was saved, but the order list could not be refreshed.');
       }
     } catch (requestError) {
-      setFormError(requestError.message || 'The stock order could not be saved.');
+      setStockOrderError(requestError.message || 'The stock order could not be saved.');
     } finally {
       setBusy(false);
     }
@@ -911,6 +963,16 @@ function App() {
           onBlur={touchCustomerField}
           onCancel={() => { if (!busy && !orderSuccess) setReviewOrder(false); }}
           onSubmit={saveCustomerOrder}
+        />
+      )}
+
+      {stockOrderDraft && (
+        <StockOrderConfirmationDialog
+          order={stockOrderDraft}
+          busy={busy}
+          error={stockOrderError}
+          onCancel={() => { if (!busy) { setStockOrderDraft(null); setStockOrderError(''); } }}
+          onConfirm={confirmStockOrder}
         />
       )}
 
