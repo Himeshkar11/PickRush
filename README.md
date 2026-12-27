@@ -23,7 +23,7 @@ npm --prefix backend start
 npm --prefix frontend run dev
 ```
 
-Open the Vite URL (normally `http://localhost:5173`). Vite proxies local `/api` and `/images` requests to the backend on port 3001. The backend connects through Mongoose, loads its catalog and price files, and idempotently seeds products, prices, and zero-quantity inventory before accepting requests. Customer order creation decrements stock transactionally; orders exceeding stock are rejected. Stock orders do not change inventory until the user confirms arrival. MongoDB transactions require a replica set (MongoDB Atlas supports this).
+Open the Vite URL (normally `http://localhost:5173`). Set `VITE_API_URL` in `frontend/.env.local` to the backend origin for local development; Vite uses the same value for API requests and its development proxy. The backend connects through Mongoose, loads its catalog and price files, and idempotently seeds products, prices, and zero-quantity inventory before accepting requests. Customer order creation decrements stock transactionally; orders exceeding stock are rejected. Stock orders do not change inventory until the user confirms arrival. MongoDB transactions require a replica set (MongoDB Atlas supports this).
 
 Customer orders require a name, normalized 10-digit mobile number, and address (up to 300 characters). At startup, older orders without an address are backfilled with `Not recorded on legacy order`.
 
@@ -47,9 +47,9 @@ Deploy these directories as separate services from the same Git repository:
 - **Framework Preset:** Vite
 - **Build Command:** `npm run build`
 - **Output Directory:** `dist`
-- **Environment:** `VITE_API_BASE_URL` set to the Render API origin, without a trailing slash (for example `https://pickrush-api.onrender.com`).
+- **Environment:** `VITE_API_URL` set to the Render API origin, without a trailing slash (for example `https://pickrush-api.onrender.com`).
 
-Set `FRONTEND_ORIGINS` to the exact deployed Vercel origin(s), including `https://` and excluding paths; add preview origins only if required. Product images are served by the Render API. Keep `MONGODB_URI` server-side; `VITE_API_BASE_URL` is public configuration, not a secret. Configure MongoDB network access to allow the Render service.
+Set `FRONTEND_ORIGINS` to the exact deployed Vercel origin(s), including `https://` and excluding paths; add preview origins only if required. Product images are served by the Render API. Keep `MONGODB_URI` server-side; `VITE_API_URL` is public configuration, not a secret. Configure MongoDB network access to allow the Render service.
 
 ## Prices and catalog
 
