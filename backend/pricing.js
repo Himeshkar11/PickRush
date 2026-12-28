@@ -48,7 +48,7 @@ export async function loadPriceRecords() {
   for (const [key, customerPrice] of customerPrices) {
     const product = productsById.get(customerPrice.productId);
     if (!productIds.has(customerPrice.productId)) throw new Error(`Unknown product ${customerPrice.productId} in customer_price.txt.`);
-    if (product.category === 'pickle' && product.categoryId >= 9 && customerPrice.sizeGrams === 400) {
+    if (product.category === 'pickle' && product.categoryId >= 10 && customerPrice.sizeGrams === 400) {
       throw new Error(`400g prices are not allowed for ${product.id}.`);
     }
     const stockPrice = stockPrices.get(key);
@@ -64,7 +64,7 @@ export async function loadPriceRecords() {
     if (!customerPrices.has(key)) throw new Error(`Missing customer price for ${key}.`);
   }
 
-  if (records.length !== 36) throw new Error(`Expected 36 product-size prices, found ${records.length}.`);
+  if (records.length !== 37) throw new Error(`Expected 37 product-size prices, found ${records.length}.`);
   return { catalog, records };
 }
 

@@ -22,8 +22,8 @@ export function validateOrderItems(items) {
       throw new HttpError(400, 'Each item needs a product, valid pack size, and quantity from 1 to 999.');
     }
     const pickle = /^pickle-(\d{2})$/.exec(item.productId);
-    if (pickle && Number(pickle[1]) >= 9 && Number(pickle[1]) <= 15 && item.sizeGrams === 400) {
-      throw new HttpError(400, 'Pickles 9–15 are only available in 200g packs.');
+    if (pickle && Number(pickle[1]) >= 10 && Number(pickle[1]) <= 15 && item.sizeGrams === 400) {
+      throw new HttpError(400, 'Pickles 10–15 are only available in 200g packs.');
     }
     const key = `${item.productId}:${item.sizeGrams}`;
     if (seen.has(key)) throw new HttpError(400, 'An order cannot contain the same product and size twice.');
@@ -54,8 +54,8 @@ async function getPricedItems(items, priceField) {
     const product = productsById.get(item.productId);
     const price = pricesByKey.get(`${item.productId}:${item.sizeGrams}`);
     if (!product || !price) throw new HttpError(400, 'The product or pack size is not available.');
-    if (product.category === 'pickle' && product.categoryId >= 9 && item.sizeGrams === 400) {
-      throw new HttpError(400, 'Pickles 9–15 are only available in 200g packs.');
+    if (product.category === 'pickle' && product.categoryId >= 10 && item.sizeGrams === 400) {
+      throw new HttpError(400, 'Pickles 10–15 are only available in 200g packs.');
     }
     const unitPrice = price[priceField];
     return {

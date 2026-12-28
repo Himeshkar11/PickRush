@@ -16,6 +16,7 @@ pickle-07 400 160
 pickle-08 200 80
 pickle-08 400 160
 pickle-09 200 80
+pickle-09 400 160
 pickle-10 200 80
 pickle-11 200 80
 pickle-12 200 80

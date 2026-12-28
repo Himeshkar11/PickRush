@@ -50,6 +50,7 @@ pickle-07 400 110
 pickle-08 200 55
 pickle-08 400 110
 pickle-09 200 55
+pickle-09 400 110
 pickle-10 200 55
 pickle-11 200 55
 pickle-12 200 55
