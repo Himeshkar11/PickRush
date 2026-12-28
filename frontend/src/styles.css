@@ -148,15 +148,26 @@ input[type="checkbox"] { width: 1rem; height: 1rem; accent-color: #3477b5; }
 .orders-panel-total { display: flex; justify-content: space-between; gap: 0.75rem; margin: 0; color: #587087; font-size: 0.75rem; }
 .orders-panel-total strong { color: #245783; font-size: 1rem; }
 .orders-panel-button .button { min-width: 11rem; }
-.stock-page-layout { min-height: 0; flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: 1rem; }
+.stock-page-layout { min-height: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 0.5rem; }
 .stock-datetime-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
-.stock-product-scroll { min-height: 0; }
-.stock-schedule-panel { align-self: start; padding: 1.1875rem; }
-.stock-schedule-panel h2 { margin: 0 0 0.4375rem; color: var(--navy); font-size: 1.1875rem; }
+.stock-product-scroll { min-height: 0; flex: 1 1 auto; padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
+.stock-schedule-disclosure { flex: 0 0 auto; margin: 0 0.125rem; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow); }
+.stock-schedule-toggle { width: 100%; min-height: 2.875rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; border: 0; padding: 0.5625rem 0.75rem; color: #35516c; background: transparent; text-align: left; font-size: 0.8125rem; font-weight: 750; }
+.stock-schedule-toggle > span, .stock-schedule-summary { min-width: 0; display: inline-flex; align-items: center; gap: 0.4375rem; }
+.stock-schedule-toggle > span:first-child { flex: 0 0 auto; }
+.stock-schedule-summary { justify-content: flex-end; color: #64798e; font-size: 0.6875rem; font-weight: 600; }
+.stock-schedule-summary svg { flex: 0 0 auto; transition: transform 160ms ease; }
+.schedule-open .stock-schedule-summary svg { transform: rotate(90deg); }
+.stock-schedule-content { padding: 0 0.75rem 0.75rem; }
+.stock-schedule-content .subtle-copy { margin: 0 0 0.625rem; }
+.stock-schedule-content .form-message { margin-bottom: 0; }
 .subtle-copy { color: var(--muted); font-size: 0.75rem; line-height: 1.5; }
-.stock-schedule-panel .subtle-copy { margin: 0.625rem 0 1.0625rem; }
-.stock-schedule-panel .button { margin-top: 0.75rem; }
-.selected-count { margin: 0.75rem 0 0.1875rem; color: #355c7e; font-size: 0.75rem; font-weight: 700; }
+.stock-order-action-bar { position: fixed; z-index: 20; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem clamp(0.75rem, 3vw, 2rem); padding-bottom: calc(0.75rem + env(safe-area-inset-bottom)); border: 1px solid var(--border); border-bottom: 0; border-radius: var(--radius-card) var(--radius-card) 0 0; background: var(--surface); box-shadow: 0 -0.375rem 1.25rem rgb(27 55 85 / 12%); }
+.stock-order-action-bar .orders-panel-total { min-width: 0; flex: 1 1 auto; display: grid; justify-content: start; gap: 0.125rem; }
+.stock-order-action-bar .orders-panel-total strong { font-size: 1rem; white-space: nowrap; }
+.stock-order-action-bar .stock-action-button { min-width: 0; flex: 0 0 min(52%, 20.625rem); gap: 0.3125rem; }
+.stock-order-action-bar .stock-action-button .button { min-width: 0; }
+.stock-order-action-bar .make-order-hint { white-space: nowrap; }
 
 .inventory-panel { padding: 1.25rem; }
 .inventory-list { display: grid; }
@@ -343,8 +354,7 @@ button.calendar-day-selected { box-shadow: inset 0 0 0 0.125rem #4d8abd; backgro
   .orders-panel-count { display: block; }
   .customer-list-scroll { padding-bottom: 1rem; }
   .product-card-body { grid-template-columns: minmax(0, 0.35fr) minmax(0, 0.65fr); }
-  .stock-page-layout { grid-template-columns: minmax(0, 1fr) minmax(12rem, 15rem); gap: 0.875rem; }
-  .stock-schedule-panel { order: initial; }
+  .stock-order-action-bar { left: var(--sidebar-width); }
   .modal-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .modal-actions .button { width: 100%; }
 }
@@ -352,7 +362,6 @@ button.calendar-day-selected { box-shadow: inset 0 0 0 0.125rem #4d8abd; backgro
 @media (min-width: 64rem) {
   .orders-layout { grid-template-columns: minmax(0, 1fr) 14rem; gap: 1rem; }
   .orders-action-panel { padding: 1rem; }
-  .stock-page-layout { grid-template-columns: minmax(0, 1fr) 16rem; }
   .dashboard-summary-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
@@ -373,7 +382,7 @@ button.calendar-day-selected { box-shadow: inset 0 0 0 0.125rem #4d8abd; backgro
   .customer-order-fields { grid-template-columns: minmax(0, 1fr); }
   .customer-order-fields .form-field:last-child { grid-column: auto; }
   .customer-order-fields .form-field input, .customer-order-fields .form-field textarea, .customer-order-fields .form-field select { min-height: 2.75rem; font-size: 1rem; }
-  .stock-schedule-panel .form-field input, .stock-schedule-panel .form-field select { min-height: 2.75rem; font-size: 1rem; }
+  .stock-schedule-content .form-field input, .stock-schedule-content .form-field select { min-height: 2.75rem; font-size: 1rem; }
   .modal-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
   .modal-actions .button { width: 100%; }
   .dashboard-date-input { flex: 1 1 calc(50% - 0.5rem); min-width: 0; }

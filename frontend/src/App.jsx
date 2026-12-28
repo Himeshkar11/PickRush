@@ -220,6 +220,30 @@ function MakeOrderButton({ count, onClick, className = '' }) {
   );
 }
 
+function OrderTotalAction({
+  totalLabel,
+  total,
+  buttonLabel,
+  Icon,
+  disabled,
+  hint,
+  buttonType = 'button',
+  onClick,
+  actionClassName = '',
+}) {
+  return (
+    <>
+      <p className="orders-panel-total"><span>{totalLabel}</span><strong>{formatCurrency(total)}</strong></p>
+      <div className={`make-order-action ${actionClassName}`}>
+        <button type={buttonType} className="button button-primary button-wide" disabled={disabled} onClick={onClick}>
+          <Icon size={18} />{buttonLabel}
+        </button>
+        {disabled && hint && <span className="make-order-hint">{hint}</span>}
+      </div>
+    </>
+  );
+}
+
 function CustomerOrderDialog({
   items,
   details,
@@ -455,6 +479,7 @@ function App() {
   const [customerDetails, setCustomerDetails] = useState(INITIAL_CUSTOMER_DETAILS);
   const [touchedCustomerFields, setTouchedCustomerFields] = useState({});
   const [arrivalAt, setArrivalAt] = useState(() => localDateTimeValue(new Date(Date.now() + 60 * 60 * 1000)));
+  const [scheduleOpen, setScheduleOpen] = useState(false);
   const [error, setError] = useState('');
   const [formError, setFormError] = useState('');
   const [actionError, setActionError] = useState('');
@@ -559,6 +584,10 @@ function App() {
   const customerErrors = validateCustomerDetails(customerDetails);
   const customerFormValid = CUSTOMER_FIELDS.every((field) => !customerErrors[field]);
   const customerTotal = customerItems.reduce((sum, item) => sum + item.variant.customerPrice * item.quantity, 0);
+  const stockTotal = selectedStockItems.reduce((sum, item) => sum + item.variant.stockPrice * item.quantity, 0);
+  const arrivalSummary = Number.isFinite(new Date(`${arrivalDate}T${arrivalTime}:00+05:30`).getTime())
+    ? formatDateTime(new Date(`${arrivalDate}T${arrivalTime}:00+05:30`))
+    : 'Choose arrival date and time';
 
   function showToast(message) {
     setToast(message);
@@ -714,7 +743,9 @@ function App() {
     if (!selectedStockItems.length) return setFormError('Select at least one stock item.');
     const expectedArrivalAt = new Date(`${arrivalDate}T${arrivalTime}:00+05:30`);
     if (!Number.isFinite(expectedArrivalAt.getTime()) || expectedArrivalAt.getTime() <= Date.now()) {
-      return setFormError('Choose a future arrival date and time.');
+      setFormError('Choose a future arrival date and time.');
+      setScheduleOpen(true);
+      return;
     }
 
     setStockOrderError('');
@@ -882,8 +913,16 @@ function App() {
               <aside className="orders-action-panel surface-panel" aria-label="Selected order summary">
                 <p className="eyebrow">CURRENT ORDER</p>
                 <p className="orders-panel-count">{customerItems.length} selected items</p>
-                <p className="orders-panel-total"><span>Customer total</span><strong>{formatCurrency(customerTotal)}</strong></p>
-                <MakeOrderButton count={customerItems.length} onClick={openMakeOrder} className="orders-panel-button" />
+                <OrderTotalAction
+                  totalLabel="Customer total"
+                  total={customerTotal}
+                  buttonLabel={`Make Order${customerItems.length ? ` (${customerItems.length})` : ''}`}
+                  Icon={ShoppingCart}
+                  disabled={!customerItems.length}
+                  hint="Select at least one item."
+                  onClick={openMakeOrder}
+                  actionClassName="orders-panel-button"
+                />
               </aside>
             </div>
           )}
@@ -896,7 +935,7 @@ function App() {
           )}
 
           {page === 'stock' && (
-            <div className="stock-page-layout">
+            <form className="stock-page-layout" onSubmit={submitStockOrder}>
               <div className="product-list-scroll stock-product-scroll">
                 <ProductSection
                   sectionId="stock-pickles"
@@ -923,19 +962,41 @@ function App() {
                   onSelectAll={(items, selected) => selectAll(setStockSelection, items, selected)}
                 />
               </div>
-              <form className="surface-panel stock-schedule-panel" onSubmit={submitStockOrder}>
-                <p className="eyebrow">DELIVERY SCHEDULE</p>
-                <h2>Expected arrival</h2>
-                <p className="subtle-copy">Stock is added only after you confirm the delivery.</p>
-                <div className="stock-datetime-fields">
-                  <label className="form-field"><span>Arrival date</span><input type="date" value={arrivalDate} min={minimumArrivalDate} onChange={(event) => changeArrivalPart('date', event.target.value)} required /></label>
-                  <label className="form-field"><span>Arrival time</span><input type="time" value={arrivalTime} min={arrivalDate === minimumArrivalDate ? minimumArrivalTime.slice(0, 5) : undefined} onChange={(event) => changeArrivalPart('time', event.target.value)} required /></label>
-                </div>
-                {selectedStockItems.length > 0 && <p className="selected-count">{selectedStockItems.length} product types · {formatCurrency(selectedStockItems.reduce((sum, item) => sum + item.variant.stockPrice * item.quantity, 0))} supplier cost</p>}
-                {formError && <p className="form-message error-message" role="alert"><AlertCircle size={18} />{formError}</p>}
-                <button type="submit" className="button button-primary button-wide" disabled={busy}><Truck size={18} />{busy ? 'Saving…' : 'Place stock order'}</button>
-              </form>
-            </div>
+              <section className={`stock-schedule-disclosure ${scheduleOpen ? 'schedule-open' : ''}`}>
+                <button
+                  type="button"
+                  className="stock-schedule-toggle"
+                  aria-expanded={scheduleOpen}
+                  aria-controls="stock-schedule-fields"
+                  onClick={() => setScheduleOpen((open) => !open)}
+                >
+                  <span><Truck size={17} />Delivery schedule</span>
+                  <span className="stock-schedule-summary">{arrivalSummary}<ChevronRight size={17} /></span>
+                </button>
+                {scheduleOpen && (
+                  <div className="stock-schedule-content" id="stock-schedule-fields">
+                    <p className="subtle-copy">Stock is added only after you confirm the delivery.</p>
+                    <div className="stock-datetime-fields">
+                      <label className="form-field"><span>Arrival date</span><input type="date" value={arrivalDate} min={minimumArrivalDate} onChange={(event) => changeArrivalPart('date', event.target.value)} required /></label>
+                      <label className="form-field"><span>Arrival time</span><input type="time" value={arrivalTime} min={arrivalDate === minimumArrivalDate ? minimumArrivalTime.slice(0, 5) : undefined} onChange={(event) => changeArrivalPart('time', event.target.value)} required /></label>
+                    </div>
+                    {formError && <p className="form-message error-message" role="alert"><AlertCircle size={18} />{formError}</p>}
+                  </div>
+                )}
+              </section>
+              <div className="stock-order-action-bar surface-panel" aria-label="Stock order summary">
+                <OrderTotalAction
+                  totalLabel="Stock total"
+                  total={stockTotal}
+                  buttonLabel={busy ? 'Saving…' : 'Place stock order'}
+                  Icon={Truck}
+                  disabled={busy || !selectedStockItems.length}
+                  hint={!selectedStockItems.length ? 'Select at least one item.' : ''}
+                  buttonType="submit"
+                  actionClassName="stock-action-button"
+                />
+              </div>
+            </form>
           )}
 
           {page === 'pending' && (
