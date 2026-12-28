@@ -22,19 +22,18 @@ const configuredOrigins = (process.env.FRONTEND_ORIGINS || '')
   .filter(Boolean);
 const allowedOrigins = new Set(configuredOrigins);
 
+function safeErrorMessage(error) {
+  const message = error instanceof Error
+    ? `${error.name}: ${error.message}`
+    : String(error);
+  return message.replace(/mongodb(?:\+srv)?:\/\/\S+/gi, '[MongoDB URI redacted]');
+}
+
 if (!production) {
   allowedOrigins.add('http://localhost:5173');
   allowedOrigins.add('http://127.0.0.1:5173');
 }
 
-if (!process.env.MONGODB_URI) {
-  console.error('MONGODB_URI is required in the server environment.');
-  process.exit(1);
-}
-if (production && allowedOrigins.size === 0) {
-  console.error('FRONTEND_ORIGINS must list the allowed Vercel frontend origin(s).');
-  process.exit(1);
-}
 app.disable('x-powered-by');
 app.use((req, res, next) => {
   const origin = req.get('Origin');
@@ -69,22 +68,42 @@ app.use((error, req, res, next) => {
   return res.status(500).json({ error: 'The server could not complete the request.' });
 });
 
+let startupStage = 'configuration validation';
 try {
+  if (!process.env.MONGODB_URI) {
+    throw new Error('Missing required environment variable: MONGODB_URI.');
+  }
+  if (production && allowedOrigins.size === 0) {
+    throw new Error('Missing required environment variable: FRONTEND_ORIGINS must list the allowed frontend origin(s).');
+  }
+
+  startupStage = 'MongoDB connection';
   await mongoose.connect(process.env.MONGODB_URI, {
     dbName: process.env.MONGODB_DB || 'daybook',
   });
+
+  startupStage = 'catalog and price initialization';
   await seedCatalogAndPrices();
+
+  startupStage = 'legacy customer-order migration';
   await CustomerOrder.updateMany(
     { $or: [{ address: { $exists: false } }, { address: null }, { address: '' }] },
     { $set: { address: 'Not recorded on legacy order' } },
   );
+
+  startupStage = 'legacy delivery-status migration';
   await CustomerOrder.updateMany(
     { deliveryStatus: { $exists: false } },
     { $set: { deliveryStatus: 'pending' } },
   );
-  const server = app.listen(port, production ? '0.0.0.0' : '127.0.0.1', () => {
-    console.log(`PickRush API listening on port ${port}.`);
+
+  startupStage = 'HTTP server startup';
+  const server = await new Promise((resolve, reject) => {
+    const listeningServer = app.listen(port, '0.0.0.0');
+    listeningServer.once('error', reject);
+    listeningServer.once('listening', () => resolve(listeningServer));
   });
+  console.log(`PickRush API listening on port ${port}.`);
 
   let shuttingDown = false;
   async function shutdown() {
@@ -101,13 +120,18 @@ try {
 
   for (const signal of ['SIGINT', 'SIGTERM']) {
     process.once(signal, () => {
-      shutdown().catch(() => {
-        console.error('PickRush did not shut down cleanly.');
+      shutdown().catch((error) => {
+        console.error(`PickRush did not shut down cleanly: ${safeErrorMessage(error)}`);
         process.exitCode = 1;
       });
     });
   }
-} catch {
-  console.error('PickRush could not connect to MongoDB or load its price data. Check the connection and price files.');
-  process.exit(1);
+} catch (error) {
+  console.error(`PickRush startup failed during ${startupStage}: ${safeErrorMessage(error)}`);
+  try {
+    await mongoose.disconnect();
+  } catch (disconnectError) {
+    console.error(`MongoDB cleanup after startup failure also failed: ${safeErrorMessage(disconnectError)}`);
+  }
+  process.exitCode = 1;
 }

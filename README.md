@@ -261,6 +261,12 @@ Deploy `backend/` and `frontend/` as separate services from this repository.
 ## 🛠️ Troubleshooting
 
 <details>
+  <summary>Render exits during backend startup</summary>
+
+  Check for the `PickRush startup failed during ...` message in the Render logs. Configuration failures name the missing variable; MongoDB connection, catalog/price initialization, and database migration failures are reported as separate stages. Set `MONGODB_URI` and, when `NODE_ENV=production`, `FRONTEND_ORIGINS`. The MongoDB URI should use the `mongodb+srv://` or `mongodb://` format shown in the environment-variable table. Confirm the database allows connections from Render.
+</details>
+
+<details>
   <summary>Render exits with “FRONTEND_ORIGINS must list the allowed Vercel frontend origin(s)”</summary>
 
   Set `NODE_ENV=production` and a non-empty `FRONTEND_ORIGINS` in the Render backend settings. Use the exact frontend origin(s), separated by commas and without trailing slashes.
