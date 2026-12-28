@@ -29,6 +29,26 @@ function formatDateTime(value) {
   }).format(new Date(value));
 }
 
+function formatExpectedArrival(value) {
+  if (!value) return 'Choose arrival date and time';
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return 'Choose arrival date and time';
+  const formattedDate = new Intl.DateTimeFormat('en-GB', {
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Asia/Kolkata',
+  }).format(date);
+  const formattedTime = new Intl.DateTimeFormat('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+    timeZone: 'Asia/Kolkata',
+  }).format(date);
+  return `${formattedDate} · ${formattedTime}`;
+}
+
 function formatDate(value) {
   return new Intl.DateTimeFormat('en-IN', {
     dateStyle: 'medium',
@@ -386,28 +406,70 @@ function StockArrivalDialog({ order, busy, error, onCancel, onConfirm }) {
   );
 }
 
-function StockOrderConfirmationDialog({ order, busy, error, onCancel, onConfirm }) {
+function StockOrderConfirmationDialog({
+  order,
+  arrivalDate,
+  arrivalTime,
+  minimumArrivalDate,
+  minimumArrivalTime,
+  busy,
+  error,
+  onArrivalChange,
+  onCancel,
+  onConfirm,
+}) {
+  const total = order.items.reduce((sum, item) => sum + item.lineTotal, 0);
+
   return (
     <div className="modal-backdrop">
-      <section className="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="stock-order-review-title">
+      <section className="confirm-modal stock-confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="stock-order-review-title">
         <div className="modal-heading">
           <div><p className="eyebrow">PLEASE REVIEW</p><h2 id="stock-order-review-title">Confirm stock order</h2></div>
-          <button type="button" className="icon-button" onClick={onCancel} disabled={busy} aria-label="Cancel"><X size={20} /></button>
+          <button type="button" className="icon-button" onClick={onCancel} disabled={busy} aria-label="Back to stock order"><X size={20} /></button>
         </div>
-        <p className="subtle-copy">Expected delivery {formatDateTime(order.expectedArrivalAt)}.</p>
+        <p className="subtle-copy stock-confirmation-note">Stock is added only after you confirm the delivery.</p>
+        <div className="stock-confirmation-arrival">
+          <strong>Expected arrival</strong>
+          <span>{formatExpectedArrival(order.expectedArrivalAt)}</span>
+        </div>
+        <div className="stock-confirmation-fields">
+          <label className="form-field">
+            <span>Arrival date</span>
+            <input
+              type="date"
+              value={arrivalDate}
+              min={minimumArrivalDate}
+              onChange={(event) => onArrivalChange('date', event.target.value)}
+              required
+            />
+          </label>
+          <label className="form-field">
+            <span>Arrival time</span>
+            <input
+              type="time"
+              value={arrivalTime}
+              min={arrivalDate === minimumArrivalDate ? minimumArrivalTime.slice(0, 5) : undefined}
+              onChange={(event) => onArrivalChange('time', event.target.value)}
+              required
+            />
+          </label>
+        </div>
         <div className="order-items-scroll">
           {order.items.map((item) => (
             <div className="review-row" key={`${item.productId}-${item.sizeGrams}`}>
-              <strong>{item.productName} · {item.sizeGrams}g</strong>
-              <strong>× {item.quantity}</strong>
+              <div><strong>{item.productName} · {item.sizeGrams}g × {item.quantity}</strong></div>
+              <strong>{formatCurrency(item.lineTotal)}</strong>
             </div>
           ))}
         </div>
+        <div className="review-totals">
+          <p><span>Stock total</span><strong>{formatCurrency(total)}</strong></p>
+        </div>
         {error && <p className="form-message error-message" role="alert">{error}</p>}
         <div className="modal-actions">
-          <button type="button" className="button button-outline" onClick={onCancel} disabled={busy}>Cancel</button>
+          <button type="button" className="button button-outline" onClick={onCancel} disabled={busy}>Back</button>
           <button type="button" className="button button-primary" onClick={onConfirm} disabled={busy}>
-            {busy ? 'Placing…' : 'Confirm order'}
+            {busy ? 'Placing…' : 'Confirm stock order'}
           </button>
         </div>
       </section>
@@ -478,7 +540,7 @@ function App() {
   const [stockSelection, setStockSelection] = useState({});
   const [customerDetails, setCustomerDetails] = useState(INITIAL_CUSTOMER_DETAILS);
   const [touchedCustomerFields, setTouchedCustomerFields] = useState({});
-  const [arrivalAt, setArrivalAt] = useState(() => localDateTimeValue(new Date(Date.now() + 60 * 60 * 1000)));
+  const [arrivalAt, setArrivalAt] = useState(() => `${localDateTimeValue(new Date()).split('T')[0]}T14:00`);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [error, setError] = useState('');
   const [formError, setFormError] = useState('');
@@ -654,6 +716,20 @@ function App() {
     });
   }
 
+  function changeDraftArrivalPart(part, value) {
+    const [date, time] = arrivalAt.split('T');
+    const nextArrivalAt = part === 'date' ? `${value}T${time}` : `${date}T${value}`;
+    const expectedArrivalAt = new Date(`${nextArrivalAt}:00+05:30`);
+    setArrivalAt(nextArrivalAt);
+    setStockOrderDraft((current) => current && ({
+      ...current,
+      expectedArrivalAt: Number.isFinite(expectedArrivalAt.getTime())
+        ? expectedArrivalAt.toISOString()
+        : null,
+    }));
+    setStockOrderError('');
+  }
+
   function selectAll(setSelections, sectionProducts, selected) {
     setSelections((current) => {
       const next = { ...current };
@@ -751,17 +827,24 @@ function App() {
     setStockOrderError('');
     setStockOrderDraft({
       expectedArrivalAt: expectedArrivalAt.toISOString(),
-      items: selectedStockItems.map(({ product, sizeGrams, quantity }) => ({
+      items: selectedStockItems.map(({ product, variant, sizeGrams, quantity }) => ({
         productId: product.id,
         productName: product.englishName,
         sizeGrams,
         quantity,
+        lineTotal: variant.stockPrice * quantity,
       })),
     });
   }
 
   async function confirmStockOrder() {
     if (!stockOrderDraft) return;
+    const expectedArrivalAt = new Date(stockOrderDraft.expectedArrivalAt);
+    if (!Number.isFinite(expectedArrivalAt.getTime()) || expectedArrivalAt.getTime() <= Date.now()) {
+      setStockOrderError('Choose a future arrival date and time.');
+      return;
+    }
+
     setBusy(true);
     setStockOrderError('');
     try {
@@ -961,29 +1044,29 @@ function App() {
                   onQuantityChange={(product, value) => changeQuantity(setStockSelection, product, value)}
                   onSelectAll={(items, selected) => selectAll(setStockSelection, items, selected)}
                 />
-              </div>
-              <section className={`stock-schedule-disclosure ${scheduleOpen ? 'schedule-open' : ''}`}>
-                <button
-                  type="button"
-                  className="stock-schedule-toggle"
-                  aria-expanded={scheduleOpen}
-                  aria-controls="stock-schedule-fields"
-                  onClick={() => setScheduleOpen((open) => !open)}
-                >
-                  <span><Truck size={17} />Delivery schedule</span>
-                  <span className="stock-schedule-summary">{arrivalSummary}<ChevronRight size={17} /></span>
-                </button>
-                {scheduleOpen && (
-                  <div className="stock-schedule-content" id="stock-schedule-fields">
-                    <p className="subtle-copy">Stock is added only after you confirm the delivery.</p>
-                    <div className="stock-datetime-fields">
-                      <label className="form-field"><span>Arrival date</span><input type="date" value={arrivalDate} min={minimumArrivalDate} onChange={(event) => changeArrivalPart('date', event.target.value)} required /></label>
-                      <label className="form-field"><span>Arrival time</span><input type="time" value={arrivalTime} min={arrivalDate === minimumArrivalDate ? minimumArrivalTime.slice(0, 5) : undefined} onChange={(event) => changeArrivalPart('time', event.target.value)} required /></label>
+                <section className={`stock-schedule-disclosure ${scheduleOpen ? 'schedule-open' : ''}`}>
+                  <button
+                    type="button"
+                    className="stock-schedule-toggle"
+                    aria-expanded={scheduleOpen}
+                    aria-controls="stock-schedule-fields"
+                    onClick={() => setScheduleOpen((open) => !open)}
+                  >
+                    <span><Truck size={17} />Delivery schedule</span>
+                    <span className="stock-schedule-summary">{arrivalSummary}<ChevronRight size={17} /></span>
+                  </button>
+                  {scheduleOpen && (
+                    <div className="stock-schedule-content" id="stock-schedule-fields">
+                      <p className="subtle-copy">Stock is added only after you confirm the delivery.</p>
+                      <div className="stock-datetime-fields">
+                        <label className="form-field"><span>Arrival date</span><input type="date" value={arrivalDate} min={minimumArrivalDate} onChange={(event) => changeArrivalPart('date', event.target.value)} required /></label>
+                        <label className="form-field"><span>Arrival time</span><input type="time" value={arrivalTime} min={arrivalDate === minimumArrivalDate ? minimumArrivalTime.slice(0, 5) : undefined} onChange={(event) => changeArrivalPart('time', event.target.value)} required /></label>
+                      </div>
+                      {formError && <p className="form-message error-message" role="alert"><AlertCircle size={18} />{formError}</p>}
                     </div>
-                    {formError && <p className="form-message error-message" role="alert"><AlertCircle size={18} />{formError}</p>}
-                  </div>
-                )}
-              </section>
+                  )}
+                </section>
+              </div>
               <div className="stock-order-action-bar surface-panel" aria-label="Stock order summary">
                 <OrderTotalAction
                   totalLabel="Stock total"
@@ -1030,8 +1113,13 @@ function App() {
       {stockOrderDraft && (
         <StockOrderConfirmationDialog
           order={stockOrderDraft}
+          arrivalDate={arrivalDate}
+          arrivalTime={arrivalTime}
+          minimumArrivalDate={minimumArrivalDate}
+          minimumArrivalTime={minimumArrivalTime}
           busy={busy}
           error={stockOrderError}
+          onArrivalChange={changeDraftArrivalPart}
           onCancel={() => { if (!busy) { setStockOrderDraft(null); setStockOrderError(''); } }}
           onConfirm={confirmStockOrder}
         />
